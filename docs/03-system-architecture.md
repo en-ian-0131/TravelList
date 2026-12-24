@@ -1,6 +1,6 @@
 # 系統架構與資料庫設計
 
-- 狀態：草稿，待確認
+- 狀態：待確認（隨 PR 合併生效）
 - 日期：2026-12-24
 - 依據：[01 產品需求](./01-product-requirements.md)
 - 範圍：系統架構，以及原計畫的 04 資料庫設計。API 細節見 [05 API 規格](./05-api-specification.md)，程式規範見 [AGENTS.md](../AGENTS.md)。
@@ -16,7 +16,7 @@
   │  /api/*  → 轉送到後端
   ▼
 NestJS 後端
-  │  Guard → ValidationPipe → Controller → Service → Repository
+  │  Guard → 驗證 → Controller → Service → Repository
   ▼
 MySQL
 ```
@@ -37,7 +37,7 @@ MySQL
 | 資料庫 | MySQL 9.7 LTS | 一般支援到 2031 年，比 8.4 LTS 多兩年。 |
 | 前端 | React 19、Vite 8、MUI 9、React Router 8、TanStack Query 5、React Hook Form 7、Zod 4、Zustand 5 | |
 | 測試 | Vitest、Supertest、Playwright | NestJS 12 的專案範本已改用 Vitest。 |
-| 套件管理 | npm，前後端各自獨立 | 前後端透過 OpenAPI 共享型別，不需要 workspace。 |
+| 套件管理 | npm workspaces | 包含 `shared`、`backend`、`frontend` 三個套件，共用根目錄的一份 lockfile。 |
 
 NestJS 12 的範本會附帶 `@nestjs/observe`（遙測服務）與 `@nestjs/mau`（部署服務）。兩者都不在需求內，初始化時移除。
 
@@ -45,13 +45,15 @@ NestJS 12 的範本會附帶 `@nestjs/observe`（遙測服務）與 `@nestjs/mau
 
 ```text
 travellist/
+├── shared/
+│   └── src/                   前後端共用的 Zod schema、型別、enum
 ├── backend/
 │   ├── src/
 │   │   ├── main.ts
 │   │   ├── app.module.ts
 │   │   ├── config/            環境變數讀取與檢查
 │   │   ├── database/          DataSource、migrations/
-│   │   ├── common/            錯誤格式、共用 DTO、CurrentUser decorator
+│   │   ├── common/            錯誤格式、驗證與回應設定、CurrentUser decorator
 │   │   ├── auth/
 │   │   ├── users/
 │   │   ├── wishlist/
@@ -61,11 +63,12 @@ travellist/
 ├── frontend/
 │   └── src/
 │       ├── app/               router、providers、theme、版面
-│       ├── api/               共用 client、generated/（自動產生）
+│       ├── api/               共用 client、query key
 │       ├── features/          auth、wishlist、collections、dashboard
 │       └── shared/            真正被多個 feature 使用的元件與工具
 ├── e2e/                       Playwright
 ├── docs/
+├── package.json               npm workspaces 與共用指令
 ├── docker-compose.yml
 ├── .env.example
 ├── AGENTS.md
@@ -89,7 +92,7 @@ Service 直接使用 TypeORM 的 Repository，不另外包一層自訂 repositor
 以 `PATCH /api/wishlist/12` 為例：
 
 1. **Guard**：從 cookie 取出 JWT 並驗證，得到 `userId`。失敗回應 401。
-2. **ValidationPipe**：檢查 body 是否符合 DTO，出現未定義的欄位就拒絕。失敗回應 400。
+2. **StandardSchemaValidationPipe**：用 `shared` 的 schema 檢查輸入，出現未定義的欄位就拒絕（`z.strictObject`）。失敗回應 400。
 3. **Controller**：只負責接收參數與呼叫 Service。
 4. **Service**：以 `id = 12 AND user_id = 目前使用者` 查詢。查不到回應 404，接著套用業務規則並儲存。
 5. **Exception Filter**：把所有錯誤轉成同一種格式。
@@ -231,19 +234,34 @@ CREATE TABLE wishlist_items (
 - 修改 entity 後產生 migration，人工閱讀 SQL 後再提交。
 - 已合併的 migration 不修改，要修正就新增一個。
 
-## 7. 前後端共享型別
+## 7. 前後端共用 Zod
 
-後端 DTO 是唯一來源：
+API 輸入與輸出的規則只在 `shared` 套件定義一次，2026-12-24 由專案負責人決定採用：
 
 ```text
-後端 DTO → OpenAPI JSON → 前端型別與基本 Zod schema
+shared 的 Zod schema
+  ├─ 後端：驗證 request、過濾 response、產生 Swagger
+  ├─ 前端：驗證表單
+  └─ 兩邊：以 z.infer 推導 TypeScript 型別
 ```
 
-使用 `@hey-api/openapi-ts` 產生，產出的檔案提交進 Git 但不手動修改。CI 重新產生一次並比對，有差異就失敗，避免前端使用過期的型別。
+原計畫的「DTO 負責輸入驗證」由這些 schema 取代，不再使用 class-validator。
 
-跨欄位規則（例如「類型不是國家時城市必填」）OpenAPI 表達不了，前後端各寫一次，並由測試覆蓋。
+| 用途 | 做法 |
+| --- | --- |
+| 驗證 body、query、路徑參數 | 全域 `StandardSchemaValidationPipe`，搭配 `@Body({ schema })`、`@Query({ schema })`、`@Param('id', { schema })` |
+| 過濾回應欄位 | 全域 `StandardSchemaSerializerInterceptor`，搭配 `@SerializeOptions({ schema })`；schema 沒有列出的欄位會被移除 |
+| Swagger 的回應格式 | `@ApiOkResponse({ standardSchema })`。寫成 `schema` 會輸出錯誤的內容 |
+| 前端表單 | `useForm({ resolver: zodResolver(schema) })` |
+| 錯誤訊息 | 啟用 Zod 內建的 `zhTW` 語系；使用者常遇到的規則另寫自訂訊息 |
 
-替代方案是前後端共用同一份 Zod schema，重複更少，但需要改成 monorepo，也會跳過 NestJS 最常見的 DTO 寫法。考量專案規模與學習目標，第一版不採用。`@hey-api/openapi-ts` 尚未到 1.0，要固定確切版本。
+以上都已用 NestJS 12.7.6、Zod 4.6.7、TypeScript 6.0.3 與 Vite 8 實測，包含同一個 `shared` 套件在前後端都能載入。
+
+**`shared` 的界線**：只放 API 輸入輸出的 schema、型別與 enum。不放 TypeORM entity、需要查資料庫的規則或任何機密，因為內容會被打包進公開的前端程式。
+
+**注意 `.partial()` 會保留預設值**：如果用 `createSchema.partial()` 產生 PATCH 的 schema，而新增用的 schema 有 `priority` 預設 2，那麼只修改狀態的請求也會把優先順序改回 2。因此共用的基礎 schema 不寫預設值，只在新增用的 schema 加上。
+
+**取捨**：少維護一份規則，前後端不會不同步。代價是需要 npm workspaces，修改 `shared` 後要重新編譯（開發時由監看模式自動處理），而且多數 NestJS 教學使用 class-validator，查資料時要自行轉換。
 
 ## 8. 前端狀態放在哪裡
 
@@ -266,7 +284,7 @@ CREATE TABLE wishlist_items (
 - 所有機密只放在專案根目錄的 `.env`，Docker Compose 與後端共用這一份。`.env` 已列在 `.gitignore`。
 - `.env.example` 列出全部變數，機密欄位留空。新增變數時必須同步更新。
 - 後端啟動時檢查所有變數，缺少必填值或 `JWT_SECRET` 少於 32 個字元就停止啟動，並指出是哪個變數。程式中不得寫入備用的機密值。
-- 前後端各自的 `.dockerignore` 都要排除 `.env`，避免機密被打包進 image。
+- 根目錄的 `.dockerignore` 要排除 `.env`，避免機密被打包進 image。
 - **前端沒有機密**：Vite 會把 `VITE_` 開頭的變數寫進公開的 JavaScript 檔，任何人都看得到。第一版前端不需要任何環境變數。
 - 正式環境使用部署平台的環境變數或 secret 功能，不上傳 `.env`。
 - 機密一旦被推上 GitHub 就視為外洩，必須更換；只刪除檔案沒有用，因為 Git 歷史仍然保留。
@@ -282,6 +300,7 @@ CREATE TABLE wishlist_items (
 
 - MySQL 資料放在 named volume，port 只綁定 `127.0.0.1`。
 - 後端等待 MySQL 健康檢查通過後才啟動。
+- 前後端 image 都以專案根目錄為 build context，因為需要一起編譯 `shared`。
 - 完整模式啟動時先執行 migration，再啟動後端。
 
 ## 11. 測試策略

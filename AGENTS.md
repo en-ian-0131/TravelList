@@ -13,6 +13,7 @@
 - 一次只做一個 Task，不加入需求以外的功能。
 - 規格互相衝突，或需要更改已確認的架構時，先停下來提出，不自行決定。
 - 改到 API、entity 或需求時，同一個 PR 內更新對應文件。
+- 任務順序與狀態記錄在 `docs/07-development-roadmap.md`，完成後更新。
 - 完成時回報：改了哪些檔案、測試結果、尚未解決的問題。沒有執行過的測試不可寫成通過。
 
 ## 不可違反
@@ -29,12 +30,20 @@
 - 檔名用 kebab-case，React 元件檔用 PascalCase。
 - 資料庫欄位用 snake_case，程式與 API 用 camelCase。
 
+## 共用 schema（`shared/`）
+
+- API 輸入與輸出只在這裡定義，型別用 `z.infer` 推導，不另外手寫一份。
+- 輸入用 `z.strictObject`，拒絕未定義的欄位。
+- 基礎 schema 不寫 `.default()`，只在新增用的 schema 加上。`.partial()` 會保留預設值，讓 PATCH 改到沒有傳的欄位。
+- 不放 entity、機密或需要查資料庫的規則；內容會進入公開的前端程式。
+
 ## 後端
 
 - NestJS 12 只支援 ESM：相對路徑 import 要加 `.js`；沒有 `__dirname`，改用 `import.meta.dirname`。
 - Entity 之間互相引用時，屬性型別用 TypeORM 的 `Relation<T>` 包起來，否則 ESM 的循環引用會在啟動時出錯。
-- Controller 不寫業務邏輯，也不直接回傳 entity；使用 response DTO，避免 `passwordHash` 外洩。
-- PATCH 的必填欄位不要只用 `@IsOptional()`，它連 `null` 也會放行；改用只略過 `undefined` 的條件。
+- Controller 不寫業務邏輯，也不直接回傳 entity；用 `@SerializeOptions({ schema })` 過濾，避免 `passwordHash` 外洩。
+- 輸入驗證用 `StandardSchemaValidationPipe` 與 `shared` 的 schema，不使用 class-validator。
+- Swagger 回應用 `@ApiOkResponse({ standardSchema })`，不是 `schema`。
 - 唯一性以資料庫的 unique 限制為準，把重複鍵錯誤轉成 409。先查再寫會有同時送出的漏洞。
 
 ## 前端
@@ -42,7 +51,7 @@
 - API 資料由 TanStack Query 管理，不複製到 Zustand。
 - 篩選、排序、頁碼存在網址。
 - 每個讀取資料的頁面都要處理載入中、無資料、失敗三種狀態。
-- `src/api/generated/` 由工具產生，不手動修改。
+- 表單用 `zodResolver` 搭配 `shared` 的 schema，不重寫規則。
 - 元件先放在所屬 feature，有第二個 feature 使用時才移到 `shared/`。
 - 介面文字使用繁體中文台灣用語。
 
