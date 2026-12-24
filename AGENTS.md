@@ -57,5 +57,5 @@
 
 ## Git
 
-- 每個功能使用獨立 branch 與 PR，不直接 push 到 `main`。
+- 每個里程碑使用獨立的 PR，不直接 push 到 `main`。完成後附上 `docs/learning/` 的教學，等專案負責人看過再繼續。
 - Commit 訊息格式：`feat:`、`fix:`、`docs:`、`test:`、`chore:` 加上簡短說明。
