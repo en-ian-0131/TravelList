@@ -1,0 +1,2 @@
+# Windows 也使用 LF，否則容器內的 shell script 會執行失敗
+* text=auto eol=lf
