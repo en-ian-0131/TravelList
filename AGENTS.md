@@ -1,0 +1,61 @@
+# Travel Wishlist 開發規範
+
+個人旅遊願望清單網站。前端 React，後端 NestJS，資料庫 MySQL。
+
+## 先讀這些文件
+
+- `docs/01-product-requirements.md`：要做什麼、驗收條件
+- `docs/03-system-architecture.md`：架構、資料庫、環境變數
+- `docs/05-api-specification.md`：API 規則
+
+## 工作方式
+
+- 一次只做一個 Task，不加入需求以外的功能。
+- 規格互相衝突，或需要更改已確認的架構時，先停下來提出，不自行決定。
+- 改到 API、entity 或需求時，同一個 PR 內更新對應文件。
+- 任務順序與狀態記錄在 `docs/07-development-roadmap.md`，完成後更新。
+- 完成時回報：改了哪些檔案、測試結果、尚未解決的問題。沒有執行過的測試不可寫成通過。
+
+## 不可違反
+
+- 查詢、修改、刪除使用者資料時，`userId` 必須是查詢條件的一部分，而且只能來自登入憑證。
+- 新的資料 API 必須有「另一個使用者無法存取」的整合測試。
+- 資料表變更只透過 migration，任何環境都不開啟 `synchronize`。
+- 機密只放在根目錄的 `.env`，不寫進程式碼、測試、文件或 log。新增變數時同步更新 `.env.example`，機密欄位留空。
+- 前端不放機密；`VITE_` 開頭的變數會公開。
+
+## TypeScript
+
+- 開啟 `strict`，不使用 `any`；型別不明時用 `unknown` 再縮小範圍。
+- 檔名用 kebab-case，React 元件檔用 PascalCase。
+- 資料庫欄位用 snake_case，程式與 API 用 camelCase。
+
+## 共用 schema（`shared/`）
+
+- API 輸入與輸出只在這裡定義，型別用 `z.infer` 推導，不另外手寫一份。
+- 輸入用 `z.strictObject`，拒絕未定義的欄位。
+- 基礎 schema 不寫 `.default()`，只在新增用的 schema 加上。`.partial()` 會保留預設值，讓 PATCH 改到沒有傳的欄位。
+- 不放 entity、機密或需要查資料庫的規則；內容會進入公開的前端程式。
+
+## 後端
+
+- NestJS 12 只支援 ESM：相對路徑 import 要加 `.js`；沒有 `__dirname`，改用 `import.meta.dirname`。
+- Entity 之間互相引用時，屬性型別用 TypeORM 的 `Relation<T>` 包起來，否則 ESM 的循環引用會在啟動時出錯。
+- Controller 不寫業務邏輯，也不直接回傳 entity；用 `@SerializeOptions({ schema })` 過濾，避免 `passwordHash` 外洩。
+- 輸入驗證用 `StandardSchemaValidationPipe` 與 `shared` 的 schema，不使用 class-validator。
+- Swagger 回應用 `@ApiOkResponse({ standardSchema })`，不是 `schema`。
+- 唯一性以資料庫的 unique 限制為準，把重複鍵錯誤轉成 409。先查再寫會有同時送出的漏洞。
+
+## 前端
+
+- API 資料由 TanStack Query 管理，不複製到 Zustand。
+- 篩選、排序、頁碼存在網址。
+- 每個讀取資料的頁面都要處理載入中、無資料、失敗三種狀態。
+- 表單用 `zodResolver` 搭配 `shared` 的 schema，不重寫規則。
+- 元件先放在所屬 feature，有第二個 feature 使用時才移到 `shared/`。
+- 介面文字使用繁體中文台灣用語。
+
+## Git
+
+- 每個功能使用獨立 branch 與 PR，不直接 push 到 `main`。
+- Commit 訊息格式：`feat:`、`fix:`、`docs:`、`test:`、`chore:` 加上簡短說明。
