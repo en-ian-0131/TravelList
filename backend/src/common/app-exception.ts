@@ -16,6 +16,11 @@ export class AppException extends HttpException {
     return new AppException(HttpStatus.BAD_REQUEST, 'VALIDATION_FAILED', '輸入資料有誤', fields);
   }
 
+  /** 資料不存在與屬於別人時都用這個錯誤，不透露資料是否存在。 */
+  static notFound(): AppException {
+    return new AppException(HttpStatus.NOT_FOUND, 'NOT_FOUND', '找不到資料');
+  }
+
   static unauthenticated(): AppException {
     return new AppException(HttpStatus.UNAUTHORIZED, 'UNAUTHENTICATED', '請先登入');
   }
