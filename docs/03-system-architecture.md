@@ -300,6 +300,7 @@ shared 的 Zod schema
 
 - MySQL 資料放在 named volume，port 只綁定 `127.0.0.1`。
 - 後端等待 MySQL 健康檢查通過後才啟動。
+- MySQL 9 預設的登入方式（`caching_sha2_password`）在未加密的連線上需要向伺服器取得公鑰。後端只對本機位址允許這麼做；連到其他主機時要設定 TLS，在 TASK-017 與部署時處理。
 - 前後端 image 都以專案根目錄為 build context，因為需要一起編譯 `shared`。
 - 完整模式啟動時先執行 migration，再啟動後端。
 

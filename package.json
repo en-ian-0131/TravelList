@@ -1,0 +1,37 @@
+{
+  "name": "travellist",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "^22.22.0 || >=24.11.0"
+  },
+  "workspaces": [
+    "shared",
+    "backend"
+  ],
+  "scripts": {
+    "env:init": "node scripts/init-env.mjs",
+    "db:up": "docker compose up -d --wait mysql",
+    "db:down": "docker compose down",
+    "db:migrate": "npm run build && npm run migration:run -w backend",
+    "build": "npm run build -w shared && npm run build -w backend",
+    "dev": "npm run build && concurrently -k -n shared,build,api \"npm:watch -w shared\" \"npm:watch -w backend\" \"npm:start:watch -w backend\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "typecheck": "npm run build -w shared && npm run typecheck -w backend",
+    "test": "npm run build -w shared && npm run test -w backend",
+    "test:integration": "npm run build -w shared && npm run test:integration -w backend",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run test:integration"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "concurrently": "^10.1.0",
+    "eslint": "^10.17.0",
+    "eslint-config-prettier": "^10.2.0",
+    "globals": "^17.15.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,28 @@
+services:
+  mysql:
+    image: mysql:9.7
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:?請先執行 npm run env:init}
+      MYSQL_USER: ${DB_USER:?請先執行 npm run env:init}
+      MYSQL_PASSWORD: ${DB_PASSWORD:?請先執行 npm run env:init}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?請先執行 npm run env:init}
+    ports:
+      # 只綁定本機，區域網路的其他電腦連不進來
+      - '127.0.0.1:${DB_PORT:-3306}:3306'
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # 用 TCP 檢查：初始化期間的暫時伺服器只開 socket，不會被誤判為已就緒
+      test:
+        [
+          'CMD-SHELL',
+          'MYSQL_PWD="$$MYSQL_PASSWORD" mysql -h127.0.0.1 -u"$$MYSQL_USER" -e "SELECT 1"',
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  mysql-data:
