@@ -2,7 +2,7 @@
 
 收藏想去的國家、城市、景點與餐廳，並追蹤從「想去」到「已完成」的進度。
 
-目前進度：後端基礎與註冊登入。完整規劃見[開發任務](docs/07-development-roadmap.md)。
+目前進度：後端 API 已完成，前端尚未開始。完整規劃見[開發任務](docs/07-development-roadmap.md)。
 
 ## 需要先安裝
 
@@ -50,4 +50,4 @@ npm run dev          # 啟動後端，修改程式後自動重啟
 - [系統架構與資料庫](docs/03-system-architecture.md)
 - [API 規格](docs/05-api-specification.md)
 - [開發任務與進度](docs/07-development-roadmap.md)
-- 教學：[里程碑 1 後端基礎](docs/learning/01-backend-foundation.md)
+- 教學：[里程碑 1 後端基礎](docs/learning/01-backend-foundation.md)、[里程碑 2 清單、地點與統計 API](docs/learning/02-wishlist-api.md)
