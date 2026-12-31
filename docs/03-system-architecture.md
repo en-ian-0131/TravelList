@@ -294,13 +294,14 @@ shared 的 Zod schema
 | 用途 | 指令 | 啟動內容 |
 | --- | --- | --- |
 | 日常開發 | `docker compose up -d mysql` | 只有 MySQL；前後端在本機用 `npm run` 執行 |
-| 完整驗收 | `docker compose --profile full up -d --build` | MySQL、後端、nginx 前端 |
+| 完整驗收 | `npm run full:up` | MySQL、後端、nginx 前端，網址為 `http://localhost:8080` |
 
 日常開發不把前後端放進容器，因為 Windows 資料夾掛載到容器後，檔案監看與熱更新較慢，也較難除錯。
 
 - MySQL 資料放在 named volume，port 只綁定 `127.0.0.1`。
 - 後端等待 MySQL 健康檢查通過後才啟動。
-- MySQL 9 預設的登入方式（`caching_sha2_password`）在未加密的連線上需要向伺服器取得公鑰。後端只對本機位址允許這麼做；連到其他主機時要設定 TLS，在 TASK-017 與部署時處理。
+- MySQL 9 預設的登入方式（`caching_sha2_password`）在未加密的連線上需要向伺服器取得公鑰。後端只對本機位址允許這麼做；連到其他主機時要設定 `DB_SSL_CA_FILE`，以 TLS 連線並驗證伺服器憑證。完整模式使用 MySQL 自動產生的 CA，由 `mysql-ca` 服務複製給後端。
+- 後端 port 不對外開放，只能經過 nginx。nginx 覆寫 `X-Forwarded-For`，後端以 `TRUST_PROXY_HOPS=1` 讀取使用者的 IP，供登入次數限制使用。
 - 前後端 image 都以專案根目錄為 build context，因為需要一起編譯 `shared`。
 - 完整模式啟動時先執行 migration，再啟動後端。
 
@@ -314,7 +315,7 @@ shared 的 Zod schema
 
 整合測試使用獨立的測試資料庫，不用 SQLite 代替，因為兩者的定序、ENUM 與日期行為不同。重點放在整合測試：這個專案的風險主要在權限與查詢條件，把資料庫 mock 掉就測不到。
 
-GitHub Actions 在每個 PR 執行型別檢查、lint、單元與整合測試。
+GitHub Actions 在每個 PR 執行型別檢查、lint、單元與整合測試，再啟動完整 Docker 環境執行 E2E。
 
 ## 12. 已知限制
 
