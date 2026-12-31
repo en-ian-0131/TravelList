@@ -2,7 +2,7 @@
 
 收藏想去的國家、城市、景點與餐廳，並追蹤從「想去」到「已完成」的進度。
 
-目前進度：後端 API 已完成，前端尚未開始。完整規劃見[開發任務](docs/07-development-roadmap.md)。
+目前進度：可以在瀏覽器註冊、登入與管理地點；清單管理頁與 Dashboard 尚未開始。完整規劃見[開發任務](docs/07-development-roadmap.md)。
 
 ## 需要先安裝
 
@@ -16,18 +16,19 @@ npm install
 npm run env:init     # 建立 .env，自動填入隨機密碼
 npm run db:up        # 用 Docker 啟動 MySQL，第一次需要下載
 npm run db:migrate   # 建立資料表
-npm run dev          # 啟動後端，修改程式後自動重啟
+npm run dev          # 啟動前端與後端，修改程式後自動更新
 ```
 
-開啟 <http://localhost:3000/api/docs> 即可在 Swagger 操作 API。之後每天只需要 `npm run db:up` 和 `npm run dev`。
+開啟 <http://localhost:5173> 使用網站，或到 <http://localhost:3000/api/docs> 用 Swagger 操作 API。之後每天只需要 `npm run db:up` 和 `npm run dev`。
 
 ## 常用指令
 
 | 指令 | 用途 |
 | --- | --- |
 | `npm run check` | 執行全部檢查：格式、型別、lint、單元與整合測試 |
-| `npm test` | 單元測試，不需要資料庫 |
+| `npm test` | 單元與前端元件測試，不需要資料庫 |
 | `npm run test:integration` | 整合測試，使用獨立的 `travel_wishlist_test` 資料庫 |
+| `npm run build` | 編譯後端並打包正式版前端 |
 | `npm run format` | 自動排版 |
 | `npm run db:down` | 停止 MySQL，資料會保留 |
 
@@ -66,4 +67,4 @@ npm run dev          # 啟動後端，修改程式後自動重啟
 - [系統架構與資料庫](docs/03-system-architecture.md)
 - [API 規格](docs/05-api-specification.md)
 - [開發任務與進度](docs/07-development-roadmap.md)
-- 教學：[里程碑 1 後端基礎](docs/learning/01-backend-foundation.md)、[里程碑 2 清單、地點與統計 API](docs/learning/02-wishlist-api.md)
+- 教學：[里程碑 1 後端基礎](docs/learning/01-backend-foundation.md)、[里程碑 2 清單、地點與統計 API](docs/learning/02-wishlist-api.md)、[里程碑 3 前端網站](docs/learning/03-frontend.md)
