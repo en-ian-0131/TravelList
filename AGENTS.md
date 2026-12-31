@@ -63,6 +63,15 @@
 - 元件先放在所屬 feature，有第二個 feature 使用時才移到 `shared/`。
 - 介面文字使用繁體中文台灣用語。
 
+## Skill（`.claude/skills/`）
+
+- Skill 與本文件、`docs/` 衝突時，以本文件和 `docs/` 為準。
+- ponytail 的「最少程式碼、簡短回覆」只適用於程式碼。不可因此省略已確認的需求、測試、文件或教學，也不可縮短里程碑的教學說明；審查報告同樣使用繁體中文。
+- 瀏覽器操作使用 `npx playwright cli <指令>`，不要另外安裝全域的 `playwright-cli`。
+- 只用本機測試帳號操作本機網站，不連接負責人平常使用的瀏覽器（`attach`）。
+- 登入狀態檔含 cookie，等同密碼，不可 commit。
+- 不直接修改 skill 內容。更新方式見 `.claude/skills/README.md`，看過 diff 才合併。
+
 ## Git
 
 - 每個里程碑使用獨立的 PR，不直接 push 到 `main`。完成後附上 `docs/learning/` 的教學，等專案負責人看過再繼續。
