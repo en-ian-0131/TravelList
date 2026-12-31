@@ -14,3 +14,10 @@ export const statusLabels: Record<WishlistStatus, string> = {
 };
 
 export const priorityLabels: Record<WishlistPriority, string> = { 1: '低', 2: '中', 3: '高' };
+
+/** 對應 MUI theme 的顏色 */
+export const statusColors: Record<WishlistStatus, string> = {
+  WANT_TO_GO: 'primary.main',
+  PLANNED: 'warning.main',
+  VISITED: 'success.main',
+};

@@ -4,9 +4,15 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
-import { Link as RouterLink, Outlet } from 'react-router';
+import { NavLink, Link as RouterLink, Outlet } from 'react-router';
 import { useCurrentUser, useLogout } from '../features/auth/api';
 import { airmailStripes } from './theme';
+
+const navItems = [
+  { to: '/dashboard', label: '總覽' },
+  { to: '/wishlist', label: '願望清單' },
+  { to: '/collections', label: '清單分類' },
+];
 
 export function AppLayout() {
   const { data: user } = useCurrentUser();
@@ -20,8 +26,8 @@ export function AppLayout() {
           sx={{
             display: 'flex',
             alignItems: 'center',
-            gap: 2,
-            justifyContent: 'space-between',
+            columnGap: 3,
+            flexWrap: 'wrap',
             py: 1.5,
           }}
         >
@@ -33,7 +39,40 @@ export function AppLayout() {
           >
             Travel Wishlist
           </Link>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
+          <Box
+            component="nav"
+            aria-label="主選單"
+            // 手機寬度放不下一排，選單移到第二列
+            sx={{
+              display: 'flex',
+              gap: 3,
+              order: { xs: 1, sm: 0 },
+              flexBasis: { xs: '100%', sm: 'auto' },
+            }}
+          >
+            {navItems.map(({ to, label }) => (
+              <Link
+                key={to}
+                component={NavLink}
+                to={to}
+                underline="none"
+                sx={{
+                  py: 1,
+                  color: 'text.secondary',
+                  borderBottom: '3px solid transparent',
+                  '&:hover': { color: 'text.primary' },
+                  '&.active': {
+                    color: 'primary.main',
+                    fontWeight: 700,
+                    borderColor: 'secondary.main',
+                  },
+                }}
+              >
+                {label}
+              </Link>
+            ))}
+          </Box>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, ml: 'auto' }}>
             <Typography noWrap sx={{ color: 'text.secondary', maxWidth: { xs: 110, sm: 240 } }}>
               {user?.username}
             </Typography>

@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { CountryField } from '../../shared/CountryField';
 import { useCollections } from '../collections/api';
 import { KeywordField } from './KeywordField';
-import { priorityLabels, statusLabels, typeLabels } from './labels';
+import { priorityLabels, statusLabels, typeLabels } from '../../shared/labels';
 import { countActiveFilters } from './list-params';
 
 const sortOptions = [

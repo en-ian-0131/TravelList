@@ -26,7 +26,7 @@ import { Link } from 'react-router';
 import { CountryField } from '../../shared/CountryField';
 import { useCollections } from '../collections/api';
 import type { WishlistFormValues } from './form-values';
-import { priorityLabels, statusLabels, typeLabels } from './labels';
+import { priorityLabels, statusLabels, typeLabels } from '../../shared/labels';
 import { PlacePhoto } from './PlacePhoto';
 
 export type ChangedFields = Partial<Record<keyof WishlistFormValues, unknown>>;

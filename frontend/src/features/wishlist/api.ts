@@ -1,10 +1,4 @@
-import {
-  keepPreviousData,
-  useMutation,
-  useQuery,
-  useQueryClient,
-  type QueryClient,
-} from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   wishlistItemSchema,
   wishlistPageSchema,
@@ -16,9 +10,10 @@ import {
   type WishlistStatus,
 } from '@travellist/shared';
 import { getErrorMessage, request, requestNoContent } from '../../api/client';
+import { invalidateUserData } from '../../api/invalidate';
 import { queryKeys } from '../../api/query-keys';
 import { useNotifications } from '../../shared/notifications';
-import { statusLabels } from './labels';
+import { statusLabels } from '../../shared/labels';
 import { toListParams } from './list-params';
 
 export function useWishlist(query: WishlistQuery) {
@@ -38,15 +33,6 @@ export function useWishlistItem(id: number) {
   });
 }
 
-/** 地點異動會影響列表、清單的地點數量與統計，三者必須一起更新。 */
-function invalidateWishlist(queryClient: QueryClient): Promise<unknown> {
-  return Promise.all([
-    queryClient.invalidateQueries({ queryKey: queryKeys.wishlist.all }),
-    queryClient.invalidateQueries({ queryKey: queryKeys.collections }),
-    queryClient.invalidateQueries({ queryKey: queryKeys.dashboard }),
-  ]);
-}
-
 export function useCreateItem() {
   const queryClient = useQueryClient();
   return useMutation({
@@ -54,7 +40,7 @@ export function useCreateItem() {
       request('/wishlist', wishlistItemSchema, { method: 'POST', body: input }),
     onSuccess: (item) => {
       queryClient.setQueryData(queryKeys.wishlist.detail(item.id), item);
-      void invalidateWishlist(queryClient);
+      void invalidateUserData(queryClient);
     },
   });
 }
@@ -66,7 +52,7 @@ export function useUpdateItem(id: number) {
       request(`/wishlist/${id}`, wishlistItemSchema, { method: 'PATCH', body: changes }),
     onSuccess: (item) => {
       queryClient.setQueryData(queryKeys.wishlist.detail(id), item);
-      void invalidateWishlist(queryClient);
+      void invalidateUserData(queryClient);
     },
   });
 }
@@ -129,6 +115,6 @@ export function useChangeStatus() {
       }
       notify(`狀態沒有更新：${getErrorMessage(error)}`, 'error');
     },
-    onSettled: () => invalidateWishlist(queryClient),
+    onSettled: () => invalidateUserData(queryClient),
   });
 }
