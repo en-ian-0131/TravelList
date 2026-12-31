@@ -139,6 +139,35 @@ describe('Auth API', () => {
     });
   });
 
+  describe('反向代理後方的 IP', () => {
+    const failTimes = async (target: TestApp, count: number, ip: string) => {
+      let status = 0;
+      for (let index = 0; index < count; index += 1) {
+        const response = await target.http
+          .post('/api/auth/login')
+          .set('X-Forwarded-For', ip)
+          .send({ email: account.email, password: 'wrong-password' });
+        status = response.status;
+      }
+      return status;
+    };
+
+    it('沒有代理時忽略 X-Forwarded-For，不能靠偽造 IP 繞過限制', async () => {
+      await failTimes(test, 10, '203.0.113.1');
+      expect(await failTimes(test, 1, '203.0.113.2')).toBe(429);
+    });
+
+    it('有代理時依使用者的 IP 分開計算', async () => {
+      const proxied = await createTestApp({ trustProxyHops: 1 });
+      try {
+        expect(await failTimes(proxied, 11, '203.0.113.1')).toBe(429);
+        expect(await failTimes(proxied, 1, '203.0.113.2')).toBe(401);
+      } finally {
+        await proxied.app.close();
+      }
+    });
+  });
+
   describe('token', () => {
     const me = (token: string) =>
       test.http.get('/api/auth/me').set('Cookie', `access_token=${token}`);

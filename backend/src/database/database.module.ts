@@ -14,6 +14,7 @@ import { createDataSourceOptions } from './data-source-options.js';
           DB_PORT: config.get('DB_PORT', { infer: true }),
           DB_NAME: config.get('DB_NAME', { infer: true }),
           DB_USER: config.get('DB_USER', { infer: true }),
+          DB_SSL_CA_FILE: config.get('DB_SSL_CA_FILE', { infer: true }),
           DB_PASSWORD: config.get('DB_PASSWORD', { infer: true }),
         }),
         retryAttempts: 3,

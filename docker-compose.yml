@@ -24,5 +24,64 @@ services:
       timeout: 5s
       retries: 30
 
+  # 以下只在完整模式啟動：docker compose --profile full up -d --build --wait
+
+  # 把 MySQL 自動產生的 CA 憑證（公開資訊，不是金鑰）交給後端，用來確認連到的是這台 MySQL
+  mysql-ca:
+    image: mysql:9.7
+    profiles: [full]
+    depends_on:
+      mysql: { condition: service_healthy }
+    entrypoint: ['cp', '/data/ca.pem', '/certs/ca.pem']
+    volumes:
+      - mysql-data:/data:ro
+      - mysql-ca:/certs
+
+  backend:
+    build: { context: ., dockerfile: backend/Dockerfile }
+    profiles: [full]
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+      mysql-ca: { condition: service_completed_successfully }
+    # 逐一列出需要的變數，不使用 env_file，避免把資料庫 root 密碼也交給後端
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      TRUST_PROXY_HOPS: 1
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_SSL_CA_FILE: /certs/ca.pem
+      DB_NAME: ${DB_NAME:?}
+      DB_USER: ${DB_USER:?}
+      DB_PASSWORD: ${DB_PASSWORD:?}
+      JWT_SECRET: ${JWT_SECRET:?}
+      JWT_EXPIRES_IN_DAYS: ${JWT_EXPIRES_IN_DAYS:-7}
+      REGISTRATION_ENABLED: ${REGISTRATION_ENABLED:-true}
+    volumes:
+      - mysql-ca:/certs:ro
+    healthcheck:
+      # 未登入時回應 401，代表 API 已就緒
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/api/auth/me').then((r) => process.exit(r.status === 401 ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    profiles: [full]
+    restart: unless-stopped
+    depends_on:
+      backend: { condition: service_healthy }
+    ports:
+      - '127.0.0.1:${WEB_PORT:-8080}:80'
+
 volumes:
   mysql-data:
+  mysql-ca:

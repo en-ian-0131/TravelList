@@ -19,6 +19,7 @@ export interface TestApp {
 
 interface Options {
   swagger?: boolean;
+  trustProxyHops?: number;
   customize?: (builder: TestingModuleBuilder) => TestingModuleBuilder;
 }
 
@@ -26,7 +27,10 @@ export async function createTestApp(options: Options = {}): Promise<TestApp> {
   const builder = Test.createTestingModule({ imports: [AppModule] });
   const module = await (options.customize?.(builder) ?? builder).compile();
   const app = module.createNestApplication<NestExpressApplication>({ bodyParser: false });
-  configureApp(app, { swagger: options.swagger ?? false });
+  configureApp(app, {
+    swagger: options.swagger ?? false,
+    trustProxyHops: options.trustProxyHops ?? 0,
+  });
   await app.init();
 
   const server = app.getHttpServer();

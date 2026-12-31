@@ -1,0 +1,12 @@
+# 只放行建置需要的內容，避免機密或本機產物進入 image
+*
+!package.json
+!package-lock.json
+!tsconfig.base.json
+!shared
+!backend
+!frontend
+!docker/nginx.conf
+**/node_modules
+**/dist
+**/.env*
