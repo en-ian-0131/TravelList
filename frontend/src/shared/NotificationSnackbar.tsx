@@ -18,7 +18,12 @@ export function NotificationSnackbar() {
       onClose={(_event, reason) => reason !== 'clickaway' && close()}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
     >
-      <Alert severity={current.severity} variant="filled" onClose={close}>
+      <Alert
+        severity={current.severity}
+        variant="filled"
+        onClose={close}
+        sx={{ overflowWrap: 'anywhere' }}
+      >
         {current.message}
       </Alert>
     </Snackbar>

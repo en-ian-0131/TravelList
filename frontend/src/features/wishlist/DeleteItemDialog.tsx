@@ -20,7 +20,9 @@ export function DeleteItemDialog({ item, open, onClose, onDeleted }: Props) {
   const deleteItem = useDeleteItem(item.id);
   return (
     <Dialog open={open} onClose={onClose} aria-labelledby="delete-item-title">
-      <DialogTitle id="delete-item-title">刪除「{item.name}」？</DialogTitle>
+      <DialogTitle id="delete-item-title" sx={{ overflowWrap: 'anywhere' }}>
+        刪除「{item.name}」？
+      </DialogTitle>
       <DialogContent>
         <DialogContentText>刪除後無法復原。</DialogContentText>
         {deleteItem.isError && (
