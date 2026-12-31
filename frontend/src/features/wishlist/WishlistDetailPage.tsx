@@ -5,10 +5,11 @@ import Typography from '@mui/material/Typography';
 import type { WishlistItem } from '@travellist/shared';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { ConfirmDeleteDialog } from '../../shared/ConfirmDeleteDialog';
 import { useNotifications } from '../../shared/notifications';
-import { DeleteItemDialog } from './DeleteItemDialog';
-import { formatBudget, formatPlace, formatPlannedDate } from './format';
-import { priorityLabels, typeLabels } from './labels';
+import { useDeleteItem } from './api';
+import { formatBudget, formatPlace, formatPlannedDate } from '../../shared/format';
+import { priorityLabels, typeLabels } from '../../shared/labels';
 import { useListUrl } from './navigation-state';
 import { PlacePhoto } from './PlacePhoto';
 import { StatusSelect } from './StatusSelect';
@@ -19,7 +20,8 @@ export function WishlistDetailPage() {
 }
 
 function ItemDetail({ item }: { item: WishlistItem }) {
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const deleteItem = useDeleteItem(item.id);
   const navigate = useNavigate();
   const notify = useNotifications((state) => state.notify);
   const listUrl = useListUrl();
@@ -85,7 +87,7 @@ function ItemDetail({ item }: { item: WishlistItem }) {
             >
               編輯
             </Button>
-            <Button color="error" onClick={() => setIsDeleting(true)}>
+            <Button color="error" onClick={() => setIsDialogOpen(true)}>
               刪除
             </Button>
           </Box>
@@ -95,14 +97,21 @@ function ItemDetail({ item }: { item: WishlistItem }) {
           <TextSection title="備註" text={item.note} />
         </Box>
       </Box>
-      <DeleteItemDialog
-        item={item}
-        open={isDeleting}
-        onClose={() => setIsDeleting(false)}
-        onDeleted={() => {
-          notify(`已刪除「${item.name}」`);
-          void navigate(listUrl, { replace: true });
-        }}
+      <ConfirmDeleteDialog
+        name={item.name}
+        description="刪除後無法復原。"
+        open={isDialogOpen}
+        isDeleting={deleteItem.isPending}
+        error={deleteItem.error}
+        onClose={() => setIsDialogOpen(false)}
+        onConfirm={() =>
+          deleteItem.mutate(undefined, {
+            onSuccess: () => {
+              notify(`已刪除「${item.name}」`);
+              void navigate(listUrl, { replace: true });
+            },
+          })
+        }
       />
     </>
   );

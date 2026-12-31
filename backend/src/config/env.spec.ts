@@ -32,6 +32,10 @@ describe('parseEnv', () => {
     expect(() => parseEnv({ ...valid, DB_PASSWORD: '' })).toThrow(/DB_PASSWORD：不可空白/);
   });
 
+  it('選填的 DB_SSL_CA_FILE 空白時視為沒有設定', () => {
+    expect(parseEnv({ ...valid, DB_SSL_CA_FILE: '' }).DB_SSL_CA_FILE).toBeUndefined();
+  });
+
   it('JWT_SECRET 過短時拒絕，而且訊息不洩漏內容', () => {
     const attempt = () => parseEnv({ ...valid, JWT_SECRET: 'short-secret' });
     expect(attempt).toThrow(/JWT_SECRET：至少需要 32 個字元/);

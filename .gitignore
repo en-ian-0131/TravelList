@@ -158,6 +158,7 @@ vite.config.ts.timestamp-*
 
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+test-results/
 # Playwright 登入狀態檔，內含登入 cookie
 auth.json
 *auth-state.json

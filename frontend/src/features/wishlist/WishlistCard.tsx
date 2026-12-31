@@ -4,8 +4,8 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import type { WishlistItem } from '@travellist/shared';
 import { Link as RouterLink } from 'react-router';
-import { formatBudget, formatPlace, formatPlannedDate } from './format';
-import { priorityLabels, typeLabels } from './labels';
+import { formatBudget, formatPlace, formatPlannedDate } from '../../shared/format';
+import { priorityLabels, typeLabels } from '../../shared/labels';
 import { PlacePhoto } from './PlacePhoto';
 import { StatusSelect } from './StatusSelect';
 

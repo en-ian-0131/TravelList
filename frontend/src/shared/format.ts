@@ -1,5 +1,5 @@
 import type { WishlistItem } from '@travellist/shared';
-import { getCountryName } from '../../shared/countries';
+import { getCountryName } from './countries';
 
 const dateFormat = new Intl.DateTimeFormat('zh-TW', { dateStyle: 'long', timeZone: 'UTC' });
 const currencyFormat = new Intl.NumberFormat('zh-TW');

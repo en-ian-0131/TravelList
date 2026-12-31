@@ -43,8 +43,8 @@ describe('登入', () => {
   });
 
   it('已登入時不顯示登入頁', async () => {
-    const { router } = renderApp('/login', { 'GET /wishlist': () => pageOf([]) });
-    await waitFor(() => expect(router.state.location.pathname).toBe('/wishlist'));
+    const { router } = renderApp('/login', { 'GET /dashboard/summary': () => ({ status: 500 }) });
+    await waitFor(() => expect(router.state.location.pathname).toBe('/dashboard'));
   });
 });
 

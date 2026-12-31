@@ -5,16 +5,25 @@ import { z } from 'zod';
 export const ENV_FILE_PATH = join(import.meta.dirname, '../../../.env');
 
 const required = z.string({ error: '缺少必填值' }).min(1, '不可空白');
+// 從範本複製但沒填的空白值，視為沒有設定
+const optional = z
+  .string()
+  .optional()
+  .transform((value) => value || undefined);
 const port = z.coerce.number({ error: '必須是數字' }).int().min(1).max(65535);
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: port.default(3000),
+  /** 後端前面有幾層反向代理。只有代理會覆寫 X-Forwarded-For 時才能設定，否則 IP 可以偽造 */
+  TRUST_PROXY_HOPS: z.coerce.number({ error: '必須是數字' }).int().min(0).default(0),
   DB_HOST: required,
   DB_PORT: port.default(3306),
   DB_NAME: required,
   DB_USER: required,
   DB_PASSWORD: required,
+  /** MySQL 的 CA 憑證路徑。有設定時使用 TLS 連線，並確認伺服器的憑證 */
+  DB_SSL_CA_FILE: optional,
   JWT_SECRET: required.min(32, '至少需要 32 個字元'),
   JWT_EXPIRES_IN_DAYS: z.coerce.number({ error: '必須是數字' }).int().min(1).default(7),
   // 不能用 z.coerce.boolean()：它會把字串 "false" 轉成 true

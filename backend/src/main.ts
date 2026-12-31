@@ -17,7 +17,8 @@ async function bootstrap(): Promise<void> {
   });
   const config = app.get<ConfigService<Env, true>>(ConfigService);
   const swagger = config.get('NODE_ENV', { infer: true }) !== 'production';
-  configureApp(app, { swagger });
+  const trustProxyHops = config.get('TRUST_PROXY_HOPS', { infer: true });
+  configureApp(app, { swagger, trustProxyHops });
 
   // 收到停止訊號時先關閉資料庫連線
   app.enableShutdownHooks();

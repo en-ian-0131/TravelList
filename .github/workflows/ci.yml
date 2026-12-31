@@ -15,7 +15,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -27,4 +27,11 @@ jobs:
       - run: npm run env:init
       - run: npm run db:up
       - run: npm run check
-      - run: npm run build -w frontend
+      # 以正式模式的 image 執行 E2E，同時確認完整環境可以從零啟動
+      - run: npm run full:up
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+        env:
+          E2E_BASE_URL: http://localhost:8080
+      - if: failure()
+        run: docker compose --profile full logs
