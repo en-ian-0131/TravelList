@@ -38,6 +38,22 @@ npm run dev          # 啟動後端，修改程式後自動重啟
 3. 閱讀產生的 SQL，並把 class 加入 `backend/src/database/migrations/index.ts`。
 4. 執行 `npm run db:migrate`。
 
+## AI skill
+
+使用 Claude Code 開啟這個專案時，會自動讀到 `.claude/skills/` 內的 skill，不需要另外安裝。
+
+| Skill | 用途 |
+| --- | --- |
+| `/playwright-cli` | 讓 Claude 開瀏覽器操作與檢查網站 |
+| `/ponytail` | 用最少的程式碼完成需求；輸入 `stop ponytail` 停用 |
+| `/ponytail-review` | 審查這次的變更，只回報不修改 |
+| `/ponytail-audit` | 審查整個專案，只回報不修改 |
+| `/ponytail-debt` | 列出程式中的 `shortcut:` 註解，也就是刻意留下的簡化 |
+
+換一台電腦時，`git pull` 後執行 `npm install` 即可，瀏覽器使用電腦上的 Google Chrome。沒有 Chrome 時，執行 `npx playwright install chromium`，並請 Claude 開瀏覽器時加上 `--browser=chromium`；Playwright 升級後需要重新下載一次。
+
+來源、版本與更新方式見 [.claude/skills/README.md](.claude/skills/README.md)。
+
 ## 遇到問題
 
 - **連不上 MySQL**：確認 Docker Desktop 已開啟，再執行 `npm run db:up`。
